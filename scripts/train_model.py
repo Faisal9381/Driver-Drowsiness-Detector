@@ -8,7 +8,7 @@ Uses the CEW (Closed Eyes in the Wild) or MRL Eye Dataset.
 Saves model to models/eye_classifier.h5
 
 Usage:
-    python train_model.py --data_dir data/eye_dataset --epochs 30
+    python scripts/train_model.py --data_dir data/eye_dataset --epochs 30
 """
 
 import os
@@ -109,7 +109,7 @@ def train(data_dir: str, epochs: int = 30, batch_size: int = 32,
     print(f"[INFO] Epochs     : {epochs}")
     print(f"[INFO] Image size : {img_size}x{img_size}")
 
-    os.makedirs(os.path.dirname(output), exist_ok=True)
+    os.makedirs(os.path.dirname(output) or ".", exist_ok=True)
 
     train_data, val_data = build_data_generators(data_dir, img_size, batch_size)
     print(f"[INFO] Classes    : {train_data.class_indices}")

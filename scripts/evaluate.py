@@ -4,8 +4,8 @@ Run offline evaluation on a video file or image dataset.
 Produces metrics: accuracy, confusion matrix, ROC curve.
 
 Usage:
-    python evaluate.py --video path/to/test_video.mp4
-    python evaluate.py --dataset data/test_images --labels data/labels.csv
+    python scripts/evaluate.py --video path/to/test_video.mp4
+    python scripts/evaluate.py --dataset data/test_images --labels data/labels.csv
 """
 
 import cv2
@@ -13,6 +13,13 @@ import argparse
 import time
 import json
 import os
+import sys
+
+# Ensure repository root is on sys.path when invoked as `python scripts/evaluate.py`
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+
 from core.detector import DriverMonitor, DriverState
 
 
@@ -25,7 +32,7 @@ def evaluate_video(video_path: str, sensitivity: str = "medium",
         print(f"[ERROR] Video not found: {video_path}")
         return
 
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(os.path.dirname(output_json) or ".", exist_ok=True)
     monitor = DriverMonitor(sensitivity=sensitivity)
     cap     = cv2.VideoCapture(video_path)
 

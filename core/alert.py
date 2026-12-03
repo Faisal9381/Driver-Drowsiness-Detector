@@ -162,6 +162,8 @@ class AlertSystem:
             if state.yawning:
                 self._trigger("yawning",
                               Alert(1, "Yawning detected — fatigue sign"), state, now)
+            else:
+                self._clear("yawning")
 
     def _trigger(self, key: str, alert: Alert, state: DriverState, now: float):
         cooldown = self.COOLDOWNS.get(key, 5.0)
@@ -211,6 +213,6 @@ class AlertSystem:
     # ── Cleanup ───────────────────────────────────────────────────────────────
 
     def close(self):
-        if self.save_log and hasattr(self, "_log_file"):
+        if self.save_log and hasattr(self, "_log_file") and not self._log_file.closed:
             self._log_file.close()
             print("[INFO] Log file saved.")

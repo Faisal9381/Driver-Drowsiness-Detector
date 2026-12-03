@@ -21,7 +21,7 @@ except Exception:
     print("[WARN] MediaPipe not found or incompatible. Falling back to dlib.")
 
 try:
-    import dlib
+    import dlib  # type: ignore[import-not-found]
     DLIB_AVAILABLE = True
 except ImportError:
     DLIB_AVAILABLE = False
@@ -321,7 +321,7 @@ class DriverMonitor:
         cfg = self.cfg
 
         # ── Eye closure ──
-        eyes_closed_now = state.ear < cfg["EAR_THRESHOLD"]
+        eyes_closed_now = bool(state.ear < cfg["EAR_THRESHOLD"])
         state.eyes_closed = eyes_closed_now
 
         if eyes_closed_now:
@@ -338,7 +338,7 @@ class DriverMonitor:
         self.perclos_window.append(1.0 if eyes_closed_now else 0.0)
         if len(self.perclos_window) > self.perclos_max:
             self.perclos_window.pop(0)
-        state.perclos = np.mean(self.perclos_window) if self.perclos_window else 0.0
+        state.perclos = float(np.mean(self.perclos_window)) if self.perclos_window else 0.0
 
         # Blink rate (per minute, rolling window)
         now = time.time()
@@ -346,7 +346,7 @@ class DriverMonitor:
         state.blink_rate = len(self.blink_times) * (60.0 / self.blink_window)
 
         # ── Yawning ──
-        yawning_now = state.mar > cfg["MAR_THRESHOLD"]
+        yawning_now = bool(state.mar > cfg["MAR_THRESHOLD"])
         if yawning_now:
             self.yawn_counter += 1
             if self.yawn_counter == cfg["YAWN_CONSEC_FRAMES"]:

@@ -51,40 +51,44 @@ def main():
     fps_time = time.time()
     frame_count = 0
 
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            print("[ERROR] Failed to grab frame.")
-            break
+    try:
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                print("[ERROR] Failed to grab frame.")
+                break
 
-        frame_count += 1
+            frame_count += 1
 
-        # Core analysis
-        result = monitor.analyze(frame)
+            # Core analysis
+            result = monitor.analyze(frame)
 
-        # Trigger alerts based on result
-        alert_sys.process(result)
+            # Trigger alerts based on result
+            alert_sys.process(result)
 
+            if not args.no_display:
+                # Draw overlay on frame
+                display_frame = dashboard.render(frame, result, alert_sys.get_active_alerts())
+
+                # FPS counter
+                if frame_count % 30 == 0:
+                    fps = 30 / max(time.time() - fps_time, 1e-6)
+                    fps_time = time.time()
+                    dashboard.fps = fps
+
+                cv2.imshow("VigiDrive Monitor", display_frame)
+
+                if cv2.waitKey(1) & 0xFF == ord('q'):
+                    print("\n[INFO] Shutting down VigiDrive...")
+                    break
+    except KeyboardInterrupt:
+        print("\n[INFO] Shutting down VigiDrive...")
+    finally:
+        cap.release()
         if not args.no_display:
-            # Draw overlay on frame
-            display_frame = dashboard.render(frame, result, alert_sys.get_active_alerts())
-
-            # FPS counter
-            if frame_count % 30 == 0:
-                fps = 30 / (time.time() - fps_time)
-                fps_time = time.time()
-                dashboard.fps = fps
-
-            cv2.imshow("VigiDrive Monitor", display_frame)
-
-        if cv2.waitKey(1) & 0xFF == ord('q'):
-            print("\n[INFO] Shutting down VigiDrive...")
-            break
-
-    cap.release()
-    cv2.destroyAllWindows()
-    alert_sys.close()
-    print("[INFO] Session ended.")
+            cv2.destroyAllWindows()
+        alert_sys.close()
+        print("[INFO] Session ended.")
 
 
 if __name__ == "__main__":

@@ -217,9 +217,18 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# VigiDrive project ignores
+.venv/
 venv/
 venv311/
 logs/
+results/
 __pycache__/
-*.pyc
+*.py[cod]
+*.log
+*.tmp
 .env
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
